@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="WealthWise"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="theme-color" content="#7c6af7"/>
+  <meta name="color-scheme" content="dark light"/>
+  <meta name="description" content="WealthWise — Your personal finance OS. Budget, invest, track goals, beat debt. 100% free, no ads, all data on your device."/>
+  <meta name="keywords" content="finance,budget,money,investment,goals,debt,tracking"/>
+  <meta property="og:title" content="WealthWise — Master Your Money"/>
+  <meta property="og:description" content="Your personal finance OS"/>
+  <meta property="og:type" content="website"/>
+  <title>WealthWise — Master Your Money</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%237c6af7'>₿</text></svg>"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <script>
+    // Theme init before render to prevent flash
+    (function(){
+      if(!localStorage.getItem('ww_theme_init')){
+        const theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('ww_theme_init', '1');
+      } else {
+        const saved = localStorage.getItem('ww_saved_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">₿</div>
+        <div class="auth-logo-text">WealthWise</div>
+        <div class="auth-logo-sub">Your Personal Finance OS</div>
+      </div>
+      <div id="auth-form-area"></div>
+    </div>
+    <div class="auth-footer">No account needed · All data stays on your device · Free forever</div>
+  </div>
+
+  <div id="app-shell" style="display:none;">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">₿</span>
+        <span class="logo-text">WealthWise</span>
+        <button class="icon-btn" id="alert-btn" title="Smart Alerts" onclick="showAlertsPanel()" style="margin-left:auto;">🔔</button>
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme">🌙</button>
+      </div>
+
+      <div class="user-pill" id="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">—</div>
+          <div class="user-score" id="user-score-display">Score: —</div>
+        </div>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active" data-page="dashboard"><span class="nav-icon">🏠</span>Dashboard</a></li>
+        <li><a href="#" class="nav-link" data-page="budget"><span class="nav-icon">📊</span>Budget</a></li>
+        <li><a href="#" class="nav-link" data-page="expenses"><span class="nav-icon">💳</span>Expenses</a></li>
+        <li><a href="#" class="nav-link" data-page="invest"><span class="nav-icon">📈</span>Invest</a></li>
+        <li><a href="#" class="nav-link" data-page="stocks"><span class="nav-icon">🌐</span>Markets</a></li>
+        <li><a href="#" class="nav-link" data-page="goals"><span class="nav-icon">🎯</span>Goals</a></li>
+        <li><a href="#" class="nav-link" data-page="debt"><span class="nav-icon">🔗</span>Debt</a></li>
+        <li><a href="#" class="nav-link" data-page="networth"><span class="nav-icon">💎</span>Net Worth</a></li>
+        <li><a href="#" class="nav-link" data-page="subscriptions"><span class="nav-icon">🔄</span>Subscriptions</a></li>
+        <li><a href="#" class="nav-link" data-page="emergency"><span class="nav-icon">🛡️</span>Emergency</a></li>
+        <li><a href="#" class="nav-link" data-page="settings"><span class="nav-icon">⚙️</span>Settings</a></li>
+      </ul>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-label">💡 TODAY'S TIP</span>
+          <p id="tip-text">Loading wisdom...</p>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mobile-topbar" id="mobile-topbar">
+      <button class="hamburger" id="hamburger" title="Menu">☰</button>
+      <div class="mobile-logo">WealthWise</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="icon-btn" onclick="showAlertsPanel()" title="Alerts" style="width:32px;height:32px;font-size:16px;">🔔</button>
+        <button class="icon-btn" id="theme-toggle-mobile" title="Theme" style="width:32px;height:32px;font-size:14px;">🌙</button>
+      </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main class="main-content" id="main-content" role="main"></main>
+
+    <nav class="bottom-nav" role="navigation" aria-label="Mobile Navigation">
+      <a href="#" class="bnav-item active" data-page="dashboard" title="Dashboard"><span>🏠</span><span>Home</span></a>
+      <a href="#" class="bnav-item" data-page="budget" title="Budget"><span>📊</span><span>Budget</span></a>
+      <a href="#" class="bnav-item" data-page="expenses" title="Expenses"><span>💳</span><span>Spend</span></a>
+      <a href="#" class="bnav-item" data-page="goals" title="Goals"><span>🎯</span><span>Goals</span></a>
+      <a href="#" class="bnav-item" data-page="settings" title="More"><span>⚙️</span><span>More</span></a>
+    </nav>
+  </div>
+
+  <canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:9999;display:none;"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" async></script>
+
+  <!-- Core -->
+  <script src="js/data.js"></script>
+  <script src="js/mobile_optimizer.js"></script>
+
+  <!-- Features -->
+  <script src="js/notifications.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/recurring.js"></script>
+  <script src="js/insights.js"></script>
+
+  <!-- NEW FEATURES -->
+  <script src="js/advanced_analytics.js"></script>
+  <script src="js/enhanced_notifications.js"></script>
+  <script src="js/goals_tracker.js"></script>
+  <script src="js/category_analytics.js"></script>
+  <script src="js/backup_manager.js"></script>
+  <script src="js/bugfixes.js"></script>
+
+  <!-- Pages -->
+  <script src="js/dashboard.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/invest.js"></script>
+  <script src="js/stocks.js"></script>
+  <script src="js/goals.js"></script>
+  <script src="js/emergency.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/settings.js"></script>
+
+  <!-- Advanced -->
+  <script src="js/multi_currency.js"></script>
+  <script src="js/bill_reminders.js"></script>
+  <script src="js/tax_optimizer.js"></script>
+  <script src="js/spending_forecast.js"></script>
+  <script src="js/pdf_export.js"></script>
+  <script src="js/savings_goals.js"></script>
+  <script src="js/portfolio_analytics.js"></script>
+  <script src="js/credit_simulator.js"></script>
+  <script src="js/smart_budget.js"></script>
+  <script src="js/financial_health.js"></script>
+  <script src="js/ai_insights.js"></script>
+  <script src="js/portfolio_tracker.js"></script>
+  <script src="js/csv_tools.js"></script>
+  <script src="js/enterprise_features.js"></script>
+  <script src="js/v8_enterprise.js"></script>
+
+  <!-- Router (last) -->
+  <script src="js/app.js"></script>
+
+  <!-- SW -->
+  <script>
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      });
+    }
+  </script>
+</body>
+</html>
